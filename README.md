@@ -47,6 +47,28 @@
 
 هدف این مسیر، تقویت مهارت عملی در NLP و همچنین کار بیشتر روی پردازش زبان فارسی است.
 
+## نصب و اجرا
+
+پیش‌نیازها فقط با یک دستور نصب می‌شوند (نام فایل به `requirements.txt` اصلاح شده است):
+
+```bash
+cd dl-sms-spam
+pip install -r requirements.txt
+```
+
+اجرا:
+
+```bash
+python utils/cleaning.py   # اختیاری: ساخت مجدد data/processed-spam.csv از data/spam.csv
+python main.py             # آموزش مدل و ساخت خروجی‌ها
+```
+
+خروجی‌های اجرا:
+
+- `img/train-valid-loss-linear.png` — نمودار loss آموزش و اعتبارسنجی
+- `img/neural_network_path*.png` — مسیر عبور یک پیام نمونه از لایه‌های شبکه
+- `model/sms_spam_linear_model.pth` — وزن‌های مدل آموزش‌دیده
+
 # Technologies
 
-Python · Pandas · NumPy · Scikit-learn · PyTorch · Matplotlib · TF-IDF 
+Python · Pandas · NumPy · Scikit-learn · PyTorch · Matplotlib · TF-IDF
