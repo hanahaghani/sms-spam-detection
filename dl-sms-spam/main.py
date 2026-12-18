@@ -18,28 +18,32 @@ data.info()
 x=data['v2']
 y=data['v1']
 
-#data encoder & TF-ID
-vectorized=TfidfVectorizer()
-x=vectorized.fit_transform(x)
-x=pd.DataFrame(x.toarray())
-
-encoder=LabelEncoder()
-y=encoder.fit_transform(y)
-
-print(type(y))
-print(type(x))
-
 #split the data
+#stratify keeps the spam/ham ratio consistent across splits
+#the TF-IDF vectorizer is fitted on the training text only, after this split,
+#so no information from validation/test leaks into training
 
 x_train_full,x_test,y_train_full,y_test=train_test_split(
-    x,y,test_size=0.2,random_state=42
+    x,y,test_size=0.2,random_state=42,stratify=y
 )
 
 x_train,x_valid,y_train,y_valid=train_test_split(
-    x_train_full,y_train_full,random_state=42,test_size=0.2
+    x_train_full,y_train_full,random_state=42,test_size=0.2,stratify=y_train_full
 )
 
-#converd pd to numpy after to torch
+#encode labels (fitted on train, applied to valid/test)
+encoder=LabelEncoder()
+y_train=encoder.fit_transform(y_train)
+y_valid=encoder.transform(y_valid)
+y_test=encoder.transform(y_test)
+
+#TF-IDF: fit on train, transform valid/test
+vectorized=TfidfVectorizer()
+x_train=vectorized.fit_transform(x_train).toarray()
+x_valid=vectorized.transform(x_valid).toarray()
+x_test=vectorized.transform(x_test).toarray()
+
+#convert numpy arrays to torch tensors
 dataset=[
     x_test,x_train,x_valid
 ]
@@ -47,10 +51,9 @@ datasets=[
     y_test,y_train,y_valid
 ]
 
-dataset=[data.to_numpy() for data in dataset]
+dataset=[torch.tensor(data,dtype=torch.float32) for data in dataset]
 
 datasets=[torch.tensor(data,dtype=torch.float32) for data in datasets]
-dataset=[torch.tensor(data,dtype=torch.float32) for data in dataset]
 
 x_test,x_train,x_valid=dataset
 y_test,y_train,y_valid= datasets
@@ -58,8 +61,6 @@ y_test,y_train,y_valid= datasets
 y_train=y_train.unsqueeze(1)
 y_test=y_test.unsqueeze(1)
 y_valid=y_valid.unsqueeze(1)
-
-print(y_train.shape)
 
 #tensor dataset
 
@@ -98,7 +99,7 @@ valid_losses=[]
 print('-----spamclassifier_linear_relu-----')
 best_valid_loss=float('inf')
 patience=3
-counter=1
+counter=0
 
 #________train dataset_________
 for epoch in range(n_epoch):
